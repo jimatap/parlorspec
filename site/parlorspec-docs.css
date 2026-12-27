@@ -1,0 +1,310 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap');
+
+:root {
+  --ps-bg: #f9f7f2;
+  --ps-surface: #ffffff;
+  --ps-surface-subtle: #f2efe7;
+  --ps-border: #ddd6c8;
+  --ps-text: #1c1917;
+  --ps-text-muted: #57534e;
+  --ps-accent: #8b2635;
+  --ps-accent-hover: #6e1d29;
+  --ps-gold: #9a6b2f;
+  --ps-ok: #266a4f;
+  --ps-info: #2b5b84;
+  --ps-danger: #a62639;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ps-bg: #141210;
+    --ps-surface: #1e1b18;
+    --ps-surface-subtle: #110f0d;
+    --ps-border: #332e29;
+    --ps-text: #f4f0e8;
+    --ps-text-muted: #a8a095;
+    --ps-accent: #d96b78;
+    --ps-accent-hover: #e58893;
+    --ps-gold: #d4a359;
+  }
+}
+
+body {
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+  font-size: 15px !important;
+  line-height: 1.6 !important;
+  font-weight: 400 !important;
+  background-color: var(--ps-bg) !important;
+  color: var(--ps-text) !important;
+  max-width: 980px;
+  margin: 0 auto !important;
+  padding: 2rem 1.5rem 4rem !important;
+}
+
+/* Editorial Parlor top navigation bar */
+.ps-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-bottom: 1.25rem;
+  margin-bottom: 1.75rem;
+  border-bottom: 1px solid var(--ps-border);
+}
+
+.ps-brand {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  text-decoration: none !important;
+}
+
+.ps-brand-name {
+  font-family: "Newsreader", Georgia, "Times New Roman", serif;
+  font-size: 1.65rem;
+  font-weight: 600;
+  color: var(--ps-text);
+  letter-spacing: -0.02em;
+}
+
+.ps-version-pill {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.76rem;
+  font-weight: 500;
+  color: var(--ps-gold);
+  background: var(--ps-surface-subtle);
+  border: 1px solid var(--ps-border);
+  border-radius: 999px;
+  padding: 0.12rem 0.55rem;
+}
+
+.ps-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  font-size: 0.88rem;
+}
+
+.ps-nav a {
+  color: var(--ps-accent) !important;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.ps-nav a:hover {
+  color: var(--ps-accent-hover) !important;
+  text-decoration: underline;
+}
+
+/* Headings & links */
+h1, h2, h3, h4 {
+  font-family: "Newsreader", Georgia, "Times New Roman", serif;
+  color: var(--ps-text);
+  font-weight: 600;
+}
+
+h1 {
+  font-size: 2rem;
+  margin-bottom: 0.6rem;
+}
+
+a {
+  color: var(--ps-accent);
+}
+
+a:hover {
+  color: var(--ps-accent-hover);
+}
+
+/* Expand / Collapse buttons */
+.btn.btn-primary {
+  background-color: var(--ps-accent) !important;
+  border-color: var(--ps-accent) !important;
+  color: #ffffff !important;
+  font-size: 0.85rem;
+  font-weight: 500;
+  border-radius: 6px;
+  margin: 0 0 0 0.4rem !important;
+  padding: 0.35rem 0.75rem;
+}
+
+.btn.btn-primary:hover,
+.btn.btn-primary:focus {
+  background-color: var(--ps-accent-hover) !important;
+  border-color: var(--ps-accent-hover) !important;
+  box-shadow: none !important;
+}
+
+/* Cards & accordion boxes */
+.accordion {
+  margin-top: 0.65rem;
+}
+
+.card {
+  background-color: var(--ps-surface) !important;
+  border: 1px solid var(--ps-border) !important;
+  border-radius: 8px !important;
+  overflow: hidden;
+}
+
+.card-header {
+  background-color: var(--ps-surface-subtle) !important;
+  border-bottom: 1px solid var(--ps-border) !important;
+  padding: 0.5rem 0.9rem !important;
+}
+
+.card-body {
+  background-color: var(--ps-surface) !important;
+  color: var(--ps-text) !important;
+  padding: 1.1rem 1.25rem !important;
+}
+
+.btn.btn-link.property-name-button {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.98rem !important;
+  font-weight: 500;
+  color: var(--ps-text) !important;
+  text-decoration: none !important;
+  padding: 0.15rem 0 !important;
+}
+
+.btn.btn-link.property-name-button:hover .property-name {
+  color: var(--ps-accent);
+}
+
+/* Breadcrumbs */
+.breadcrumbs {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.78rem;
+  color: var(--ps-text-muted);
+  margin-bottom: 0.5rem;
+}
+
+/* Semantic badges */
+.badge {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.78rem !important;
+  font-weight: 500 !important;
+  padding: 0.28em 0.55em !important;
+  border-radius: 5px !important;
+}
+
+.badge.value-type,
+.badge.badge-dark {
+  background-color: var(--ps-info) !important;
+  color: #ffffff !important;
+}
+
+.badge.badge-info,
+.badge.no-additional {
+  background-color: var(--ps-surface-subtle) !important;
+  color: var(--ps-info) !important;
+  border: 1px solid var(--ps-border);
+}
+
+.badge.required-property,
+.badge.badge-warning {
+  background-color: var(--ps-danger) !important;
+  color: #ffffff !important;
+}
+
+.badge.pattern-property,
+.badge.default-value {
+  background-color: var(--ps-surface-subtle) !important;
+  color: var(--ps-gold) !important;
+  border: 1px solid var(--ps-border);
+}
+
+/* Enum & list-group boxes (override Bootstrap white background in dark/light) */
+.list-group-item {
+  background-color: var(--ps-surface-subtle) !important;
+  color: var(--ps-text) !important;
+  border-color: var(--ps-border) !important;
+}
+
+.list-group-item.enum-item {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.86rem;
+  color: var(--ps-gold) !important;
+  padding: 0.45rem 0.85rem;
+}
+
+.enum-value h4 {
+  font-size: 0.95rem;
+  margin-top: 0.75rem;
+  margin-bottom: 0.4rem;
+}
+
+.description code {
+  background-color: var(--ps-surface-subtle);
+  color: var(--ps-text);
+  border: 1px solid var(--ps-border);
+  border-radius: 4px;
+  padding: 0.05rem 0.32rem;
+  font-size: 0.86em;
+}
+
+.badge.badge-success {
+  background-color: var(--ps-ok) !important;
+  color: #ffffff !important;
+}
+
+.badge.badge-secondary {
+  background-color: var(--ps-surface-subtle) !important;
+  color: var(--ps-text-muted) !important;
+  border: 1px solid var(--ps-border);
+}
+
+/* Code blocks, examples, and tables */
+pre, code {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace !important;
+}
+
+.jumbotron,
+.examples,
+.highlight.jumbotron {
+  background-color: var(--ps-surface-subtle) !important;
+  border: 1px solid var(--ps-border) !important;
+  border-radius: 7px !important;
+  color: var(--ps-text) !important;
+}
+
+.table {
+  color: var(--ps-text) !important;
+  background-color: var(--ps-surface) !important;
+}
+
+.table td, .table th {
+  border-color: var(--ps-border) !important;
+}
+
+/* Tabs (oneOf / anyOf) */
+.nav-tabs {
+  border-bottom-color: var(--ps-border) !important;
+}
+
+.nav-tabs .nav-link {
+  color: var(--ps-text-muted) !important;
+  border-radius: 6px 6px 0 0;
+}
+
+.nav-tabs .nav-link.active {
+  background-color: var(--ps-surface) !important;
+  border-color: var(--ps-border) var(--ps-border) var(--ps-surface) !important;
+  color: var(--ps-accent) !important;
+  font-weight: 600;
+}
+
+.description,
+.description p {
+  color: var(--ps-text-muted);
+}
+
+.generated-by-footer {
+  color: var(--ps-text-muted);
+  font-size: 0.82rem;
+  border-top: 1px solid var(--ps-border);
+  padding-top: 1rem;
+  margin-top: 2.5rem;
+}

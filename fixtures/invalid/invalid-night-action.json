@@ -1,0 +1,23 @@
+{
+  "parlorspec": "0.2.0",
+  "meta": {
+    "id": "bad-night-action",
+    "name": "Bad Night Action"
+  },
+  "roles": [
+    {
+      "id": "seer",
+      "name": "Seer",
+      "team": "citizen",
+      "ability": "Pick a player.",
+      "night": {
+        "first": {
+          "order": 10,
+          "action": {
+            "kind": "pick_players"
+          }
+        }
+      }
+    }
+  ]
+}

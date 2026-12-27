@@ -1,0 +1,16 @@
+{
+  "$schema": "https://parlorspec.org/schemas/v0.2/script.schema.json",
+  "parlorspec": "0.2.0",
+  "meta": {
+    "id": "minimal-village",
+    "name": "Minimal Village"
+  },
+  "roles": [
+    {
+      "id": "villager",
+      "name": "Villager",
+      "team": "citizen",
+      "ability": "You have no special night ability. Use your vote wisely during the day."
+    }
+  ]
+}

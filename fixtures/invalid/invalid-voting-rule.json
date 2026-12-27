@@ -1,0 +1,18 @@
+{
+  "parlorspec": "0.2.0",
+  "meta": {
+    "id": "bad-voting-rule",
+    "name": "Bad Voting Rule"
+  },
+  "rules": {
+    "votingRule": "supermajority"
+  },
+  "roles": [
+    {
+      "id": "villager",
+      "name": "Villager",
+      "team": "citizen",
+      "ability": "No special ability."
+    }
+  ]
+}

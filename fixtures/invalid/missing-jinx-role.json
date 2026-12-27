@@ -1,0 +1,24 @@
+{
+  "parlorspec": "0.2.0",
+  "meta": {
+    "id": "missing-jinx-role",
+    "name": "Missing Jinx Role"
+  },
+  "roles": [
+    {
+      "id": "villager",
+      "name": "Villager",
+      "team": "citizen",
+      "ability": "No special ability."
+    }
+  ],
+  "jinxes": [
+    {
+      "roles": [
+        "villager",
+        "nonexistent-role"
+      ],
+      "reason": "References a role that is not defined in roles."
+    }
+  ]
+}

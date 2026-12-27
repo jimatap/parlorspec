@@ -1,0 +1,21 @@
+{
+  "parlorspec": "0.2.0",
+  "meta": {
+    "id": "duplicate-role-id",
+    "name": "Duplicate Role ID"
+  },
+  "roles": [
+    {
+      "id": "villager",
+      "name": "Villager",
+      "team": "citizen",
+      "ability": "First villager."
+    },
+    {
+      "id": "villager",
+      "name": "Villager Clone",
+      "team": "citizen",
+      "ability": "Duplicate ID should fail semantic validation."
+    }
+  ]
+}

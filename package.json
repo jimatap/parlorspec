@@ -1,0 +1,32 @@
+{
+  "name": "parlorspec",
+  "version": "0.2.0",
+  "description": "Open, versioned JSON specification for game-agnostic social deduction and parlor game scripts.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "homepage": "https://parlorspec.org",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/jimatap/parlorspec.git"
+  },
+  "files": [
+    "schemas/",
+    "SPEC.md",
+    "LICENSE",
+    "README.md"
+  ],
+  "exports": {
+    ".": "./schemas/v0.2/script.schema.json",
+    "./v0.2": "./schemas/v0.2/script.schema.json",
+    "./schemas/v0.2/script.schema.json": "./schemas/v0.2/script.schema.json"
+  },
+  "scripts": {
+    "test": "node scripts/validate.mjs --fixtures",
+    "validate": "node scripts/validate.mjs",
+    "docs:build": "bash scripts/build-docs.sh"
+  },
+  "devDependencies": {
+    "ajv": "^8.17.1",
+    "ajv-formats": "^3.0.1"
+  }
+}

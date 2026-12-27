@@ -1,0 +1,15 @@
+{
+  "parlorspec": "0.2.0",
+  "meta": {
+    "id": "unknown-team",
+    "name": "Unknown Team"
+  },
+  "roles": [
+    {
+      "id": "rogue",
+      "name": "Rogue",
+      "team": "undeclared-faction",
+      "ability": "Belongs to a team that is neither built-in nor declared in teams."
+    }
+  ]
+}

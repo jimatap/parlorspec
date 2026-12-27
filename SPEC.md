@@ -1,0 +1,170 @@
+# ParlorSpec v0.2 Specification
+
+**Version:** `0.2.0` (Pre-1.0 Draft)  
+**Canonical Schema:** `https://parlorspec.org/schemas/v0.2/script.schema.json`  
+**JSON Schema Dialect:** Draft 2020-12  
+
+The key words **MUST**, **MUST NOT**, **REQUIRED**, **SHALL**, **SHALL NOT**, **SHOULD**, **SHOULD NOT**, **RECOMMENDED**, **MAY**, and **OPTIONAL** in this document are to be interpreted as described in [RFC 2119](https://datatracker.ietf.org/doc/html/rfc2119).
+
+---
+
+## 1. Purpose and Scope
+
+ParlorSpec defines an open, versioned, game-agnostic JSON format for describing social deduction and parlor game scripts (such as hidden-role village games, Werewolf variants, Mafia, and Blood on the Clocktower-style scripts).
+
+A ParlorSpec document describes:
+
+- Script identity and metadata (`meta`)
+- Optional default table rules such as voting mechanics (`rules`)
+- Optional custom factions/teams (`teams`)
+- Playable roles, drop-in roles, and rule-variant modifiers (`roles`), including night wake order and guided host actions
+- Script-level status tokens (`statuses`)
+- Pairwise role interaction rules (`jinxes`)
+- Application-specific vendor extensions (`x-*`)
+
+This specification defines both the structural rules enforced by `script.schema.json` and the **semantic requirements** that JSON Schema alone cannot enforce.
+
+---
+
+## 2. Versioning Policy (SemVer)
+
+ParlorSpec follows [Semantic Versioning 2.0.0](https://semver.org/):
+
+- **Pre-1.0 (`0.x.y`)**: Minor bumps (`0.2.0` → `0.3.0`) MAY introduce breaking schema changes. Patch bumps (`0.2.0` → `0.2.1`) MUST remain backward-compatible within the `0.2.x` line (clarifications, documentation fixes, or non-breaking constraint relaxations).
+- **Post-1.0 (`MAJOR.MINOR.PATCH`)**: Breaking changes require a `MAJOR` increment.
+- **Schema Paths**: Schemas are published at minor-version paths (`https://parlorspec.org/schemas/v0.2/script.schema.json`) during `0.x`.
+- **Document Declaration**: Every script MUST declare a top-level `parlorspec` string matching the version it targets (e.g., `"0.2.0"`). For `v0.2`, `parlorspec` MUST match `^0\.2\.(0|[1-9][0-9]*)$`.
+
+---
+
+## 3. Document Structure & Semantic Integrity
+
+### 3.1 Unique Identifiers
+
+1. Every role in `roles` MUST have a unique `id` within the script.
+2. If `statuses` is present, every status MUST have a unique `id` within `statuses`.
+3. If `teams` is present, every custom team MUST have a unique `id` within `teams`, and SHOULD NOT redefine a built-in team ID unless intentionally overriding display metadata.
+
+### 3.2 Teams and Factions
+
+ParlorSpec defines six built-in game-agnostic team identifiers:
+
+| Team ID | Typical Role Archetype | Default Alignment |
+| :--- | :--- | :--- |
+| `citizen` | Core informed or investigative good role | Good |
+| `stranger` | Unconventional or handicapped good role | Good |
+| `accomplice` | Supporting evil role | Evil |
+| `fiend` | Primary evil role (e.g., killer/demon/werewolf) | Evil |
+| `wanderer` | Drop-in, late-joining, or neutral role | Neutral |
+| `myth` | Table-level rule modifier or game variant | None |
+
+Every `role.team` MUST either:
+- Be one of the six built-in team IDs above, **OR**
+- Match the `id` of an entry declared in the top-level `teams` array.
+
+Roles with `team: "myth"` MAY specify `subtype: "rule"` (an ongoing house/table rule) or `subtype: "variant"` (a script variant modifier).
+
+### 3.3 Jinx Referential Integrity
+
+Each entry in `jinxes` contains `roles: [roleA, roleB]` and `reason`.
+
+1. Both role IDs in `jinx.roles` MUST exist in the script's top-level `roles` array.
+2. The two role IDs in `jinx.roles` MUST be distinct (`roleA !== roleB`).
+3. A script SHOULD NOT contain duplicate jinxes for the same unordered pair of roles (`[A, B]` and `[B, A]` are considered equivalent).
+
+---
+
+## 4. Script Rules & `votingRule` Semantics
+
+The optional `rules.votingRule` field declares the script's default daytime voting mechanic. Consuming applications MAY allow the host/Storyteller to override this setting per table.
+
+Let:
+- `living` = the number of living players eligible to determine the vote threshold (an integer $\ge 1$).
+- `dayHighVotes` = the highest vote total achieved by any nomination so far during the current day (initially `0`).
+- `votes` = the number of votes cast for the current nomination.
+
+### 4.1 `"on_the_block"`
+
+Tracks the day's current leader "on the block" (marked for execution/elimination at the end of the day):
+
+1. **Threshold to take the block:**
+   $$\text{threshold} = \max\left(\lceil \text{living} / 2 \rceil,\; \text{dayHighVotes} + 1\right)$$
+2. **When `votes >= threshold`:**
+   - The nominated player becomes the sole leader on the block (e.g., `"On the Block: Alice (4)"`).
+   - `dayHighVotes` is updated to `votes`.
+3. **Tie-breaking (when `dayHighVotes >= ceil(living / 2)` and `votes === dayHighVotes`):**
+   - If another nomination ties the current leader's vote total (`votes === dayHighVotes`), the block is **cleared** (e.g., `"Tied at 4 - No one on the block"`).
+   - `dayHighVotes` remains at the tied value, so any subsequent nomination must reach `dayHighVotes + 1` to take the block.
+4. **When `votes < ceil(living / 2)` or `votes < dayHighVotes`:**
+   - The nomination fails and the current block state is unchanged.
+
+### 4.2 `"strict_majority"`
+
+Each vote is evaluated independently with a strict majority threshold:
+
+$$\text{threshold} = \lfloor \text{living} / 2 \rfloor + 1$$
+
+- Passes if `votes >= threshold`.
+- Does not carry a "block" state across nominations. Well-suited for proposal games and majority Werewolf.
+
+### 4.3 `"half_up"`
+
+Each vote is evaluated independently with a ceiling-half threshold:
+
+$$\text{threshold} = \lceil \text{living} / 2 \rceil$$
+
+- Passes if `votes >= threshold`.
+- Does not carry a "block" state across nominations.
+
+### 4.4 `"plurality"`
+
+- No pass/fail threshold is enforced per vote.
+- Applications track vote totals across candidates and determine the outcome by highest vote count (or host adjudication on ties). Well-suited for plurality Werewolf and One Night games.
+
+---
+
+## 5. Night Order Sorting & Guided Actions
+
+Each role MAY specify `night.first` (for Night 1) and/or `night.other` (for Night 2 and all subsequent nights).
+
+### 5.1 Wake Eligibility & Sorting
+
+1. A role wakes on a given night if and only if the corresponding `nightStep` is present and `order` is a positive integer (`order >= 1`).
+2. If `night`, the specific phase (`first` or `other`), or `order` is omitted—or if `order === 0`—the role **does not wake** during that phase.
+3. Waking roles MUST be sorted in **ascending numeric order** of `order` (smaller numbers wake earlier).
+4. **Tie-breaking:** If two roles share the same positive `order`, applications SHOULD preserve their relative order in the script's `roles` array (stable sort).
+
+### 5.2 Guided Actions (`nightStep.action`)
+
+The optional `action` object provides a machine-readable hint for host/player UI flows, discriminated by `kind`:
+
+| `kind` | Required Fields | Optional Fields | Semantics |
+| :--- | :--- | :--- | :--- |
+| `pick_players` | `count` | `prompt`, `reply` | Player chooses `count` players; host optionally responds per `reply`. |
+| `pick_roles` | `count` | `prompt`, `reply` | Player chooses `count` roles; host optionally responds per `reply`. |
+| `show_number` | *(none)* | `prompt` | Host displays a numeric value to the player. |
+| `yes_no` | *(none)* | `prompt` | Host signals yes or no to the player. |
+| `show_info` | *(none)* | `count`, `prompt` | Host reveals players, roles, or general info (optionally `count` items). |
+| `board_peek` | *(none)* | `prompt` | Host allows the player to inspect the full game board / table state. |
+
+When `reply` is present on `pick_players` or `pick_roles`, its value (`"yes_no"`, `"number"`, `"role"`, or `"players"`) indicates the expected format of the host's response.
+
+---
+
+## 6. Vendor Extensions (`x-*`)
+
+Following the OpenAPI convention, ParlorSpec allows arbitrary vendor extension properties whose keys begin with `x-` (`^x-`) on:
+
+- Root script object
+- `meta`
+- `rules`
+- `teams[]` items
+- `roles[]` items, including `night`, `night.first` / `night.other`, and `action`
+- `statuses[]` items
+- `jinxes[]` items
+
+### Conventions
+
+- Applications SHOULD namespace vendor-specific extensions when they are not broadly shared (e.g., `x-grimcircle-accentColor` or `x-grimcircle: { "accentColor": "#9b1c1c" }`), or use clear camelCase names for common UI hints (e.g., `x-accentColor`, `x-iconKey`).
+- Consuming applications MUST ignore unknown `x-*` fields rather than rejecting the script.
+- Core game mechanics that affect cross-app interoperability SHOULD be proposed for the core specification rather than hidden in `x-*` fields.

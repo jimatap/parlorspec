@@ -1,0 +1,233 @@
+{
+  "$schema": "https://parlorspec.org/schemas/v0.2/script.schema.json",
+  "parlorspec": "0.2.0",
+  "meta": {
+    "id": "midnight-manor",
+    "name": "Midnight Manor",
+    "author": "ParlorSpec Contributors",
+    "version": "1.0.0",
+    "difficulty": "intermediate",
+    "description": "A gothic parlor mystery demonstrating every core feature of ParlorSpec v0.2.",
+    "storytellerTitle": "Storyteller",
+    "x-theme": "gothic-crimson"
+  },
+  "rules": {
+    "votingRule": "on_the_block",
+    "x-allowDeadVotes": true
+  },
+  "teams": [
+    {
+      "id": "syndicate",
+      "name": "The Syndicate",
+      "alignment": "neutral",
+      "description": "Independent brokers who win if they survive to the final day.",
+      "x-accentColor": "#d97706"
+    }
+  ],
+  "roles": [
+    {
+      "id": "lamplighter",
+      "name": "Lamplighter",
+      "team": "citizen",
+      "ability": "On the first night, you learn how many evil players sit adjacent to one another.",
+      "night": {
+        "first": {
+          "order": 10,
+          "reminder": "Show the number of adjacent evil pairs.",
+          "action": {
+            "kind": "show_number",
+            "prompt": "Adjacent evil pairs"
+          }
+        },
+        "other": {
+          "order": 0
+        }
+      },
+      "x-accentColor": "#2563eb",
+      "x-iconKey": "lantern"
+    },
+    {
+      "id": "detective",
+      "name": "Detective",
+      "team": "citizen",
+      "ability": "Each night, choose 2 players: you learn if either is a Fiend.",
+      "reminders": [
+        "Red Herring"
+      ],
+      "imageUrl": "https://parlorspec.org/assets/examples/detective.png",
+      "night": {
+        "first": {
+          "order": 20,
+          "reminder": "The Detective chooses 2 players. Nod if either is a Fiend or has the Red Herring.",
+          "action": {
+            "kind": "pick_players",
+            "count": 2,
+            "prompt": "Choose 2 players to investigate",
+            "reply": "yes_no"
+          }
+        },
+        "other": {
+          "order": 30,
+          "reminder": "The Detective chooses 2 players. Nod if either is a Fiend or has the Red Herring.",
+          "action": {
+            "kind": "pick_players",
+            "count": 2,
+            "prompt": "Choose 2 players to investigate",
+            "reply": "yes_no"
+          }
+        }
+      }
+    },
+    {
+      "id": "archivist",
+      "name": "Archivist",
+      "team": "citizen",
+      "ability": "Once per game at night, choose a role: you learn whether that role is in play.",
+      "reminders": [
+        "Used"
+      ],
+      "night": {
+        "other": {
+          "order": 35,
+          "reminder": "If unused, the Archivist may pick 1 role to check.",
+          "action": {
+            "kind": "pick_roles",
+            "count": 1,
+            "prompt": "Choose a role to query",
+            "reply": "yes_no"
+          }
+        }
+      }
+    },
+    {
+      "id": "sleepwalker",
+      "name": "Sleepwalker",
+      "team": "stranger",
+      "ability": "You think you are a Citizen, but your ability yields unreliable information.",
+      "setup": true,
+      "reminders": [
+        "Is the Sleepwalker"
+      ]
+    },
+    {
+      "id": "informant",
+      "name": "Informant",
+      "team": "accomplice",
+      "ability": "Each night, you may view the entire game state.",
+      "night": {
+        "first": {
+          "order": 5,
+          "reminder": "Show the Informant the full game board.",
+          "action": {
+            "kind": "board_peek",
+            "prompt": "Inspect the table state"
+          },
+          "x-sound": "whisper"
+        },
+        "other": {
+          "order": 5,
+          "reminder": "Show the Informant the full game board.",
+          "action": {
+            "kind": "board_peek",
+            "prompt": "Inspect the table state"
+          }
+        }
+      }
+    },
+    {
+      "id": "nightshade",
+      "name": "Nightshade",
+      "team": "fiend",
+      "ability": "Each night*, choose a player: they die.",
+      "reminders": [
+        "Dead"
+      ],
+      "night": {
+        "first": {
+          "order": 2,
+          "reminder": "Show the Nightshade 3 not-in-play good roles.",
+          "action": {
+            "kind": "show_info",
+            "count": 3,
+            "prompt": "Bluff roles"
+          }
+        },
+        "other": {
+          "order": 15,
+          "reminder": "The Nightshade chooses a player to eliminate.",
+          "action": {
+            "kind": "pick_players",
+            "count": 1,
+            "prompt": "Choose a player to eliminate"
+          }
+        }
+      },
+      "x-accentColor": "#dc2626",
+      "x-iconKey": "skull"
+    },
+    {
+      "id": "courier",
+      "name": "Courier",
+      "team": "wanderer",
+      "ability": "Each night, you learn if the player executed today was evil.",
+      "night": {
+        "other": {
+          "order": 40,
+          "reminder": "Give a thumbs up if today's executed player was evil.",
+          "action": {
+            "kind": "yes_no",
+            "prompt": "Was today's executed player evil?"
+          }
+        }
+      }
+    },
+    {
+      "id": "broker",
+      "name": "Broker",
+      "team": "syndicate",
+      "ability": "You win if you are still alive on the final day."
+    },
+    {
+      "id": "curfew-bell",
+      "name": "Curfew Bell",
+      "team": "myth",
+      "subtype": "rule",
+      "ability": "Day discussions are capped at five minutes before nominations open."
+    },
+    {
+      "id": "double-bluff",
+      "name": "Double Bluff",
+      "team": "myth",
+      "subtype": "variant",
+      "ability": "The Nightshade receives four bluff roles instead of three on the first night."
+    }
+  ],
+  "statuses": [
+    {
+      "id": "poisoned",
+      "label": "Poisoned",
+      "description": "This player's ability malfunctions and may produce false information.",
+      "color": "#16a34a",
+      "icon": "flask",
+      "x-badgeStyle": "pill"
+    },
+    {
+      "id": "protected",
+      "label": "Protected",
+      "description": "This player cannot be eliminated tonight.",
+      "color": "#0284c7",
+      "icon": "shield"
+    }
+  ],
+  "jinxes": [
+    {
+      "roles": [
+        "informant",
+        "sleepwalker"
+      ],
+      "reason": "The Informant sees the Sleepwalker's true token as well as their believed Citizen token."
+    }
+  ],
+  "x-accentColor": "#7f1d1d",
+  "x-iconKey": "manor"
+}

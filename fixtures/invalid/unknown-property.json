@@ -1,0 +1,16 @@
+{
+  "parlorspec": "0.2.0",
+  "meta": {
+    "id": "unknown-prop",
+    "name": "Unknown Property"
+  },
+  "accentColor": "#ff0000",
+  "roles": [
+    {
+      "id": "villager",
+      "name": "Villager",
+      "team": "citizen",
+      "ability": "No special ability."
+    }
+  ]
+}

@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ParlorSpec — Open JSON Specification for Social Deduction Scripts</title>
+  <meta name="description" content="ParlorSpec is an open, versioned JSON specification for game-agnostic social deduction and parlor game scripts.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ps-bg: #f9f7f2;
+      --ps-surface: #ffffff;
+      --ps-surface-subtle: #f2efe7;
+      --ps-border: #ddd6c8;
+      --ps-text: #1c1917;
+      --ps-text-muted: #57534e;
+      --ps-accent: #8b2635;
+      --ps-accent-hover: #6e1d29;
+      --ps-gold: #9a6b2f;
+      --ps-ok: #266a4f;
+      --ps-info: #2b5b84;
+      --ps-danger: #a62639;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --ps-bg: #141210;
+        --ps-surface: #1e1b18;
+        --ps-surface-subtle: #110f0d;
+        --ps-border: #332e29;
+        --ps-text: #f4f0e8;
+        --ps-text-muted: #a8a095;
+        --ps-accent: #d96b78;
+        --ps-accent-hover: #e58893;
+        --ps-gold: #d4a359;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--ps-bg);
+      color: var(--ps-text);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 4.5rem 1.5rem 5rem;
+    }
+    header {
+      margin-bottom: 2.25rem;
+    }
+    .wordmark-row {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 0.85rem;
+    }
+    .wordmark {
+      font-family: "Newsreader", Georgia, "Times New Roman", serif;
+      font-size: 2.85rem;
+      font-weight: 600;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      margin: 0;
+      color: var(--ps-text);
+    }
+    .version-pill {
+      display: inline-flex;
+      align-items: center;
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--ps-gold);
+      background: var(--ps-surface-subtle);
+      border: 1px solid var(--ps-border);
+      border-radius: 999px;
+      padding: 0.18rem 0.65rem;
+      vertical-align: middle;
+    }
+    .lead {
+      font-size: 1.125rem;
+      color: var(--ps-text-muted);
+      margin: 0;
+      max-width: 62ch;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin: 2rem 0 3rem;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.65rem 1.15rem;
+      border-radius: 7px;
+      font-weight: 500;
+      font-size: 0.94rem;
+      text-decoration: none;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    .btn-primary {
+      background: var(--ps-accent);
+      color: #ffffff;
+      border: 1px solid var(--ps-accent);
+    }
+    .btn-primary:hover {
+      background: var(--ps-accent-hover);
+      border-color: var(--ps-accent-hover);
+    }
+    .btn-secondary {
+      background: var(--ps-surface);
+      color: var(--ps-text);
+      border: 1px solid var(--ps-border);
+    }
+    .btn-secondary:hover {
+      border-color: var(--ps-accent);
+      color: var(--ps-accent);
+    }
+    h2 {
+      font-family: "Newsreader", Georgia, "Times New Roman", serif;
+      font-size: 1.35rem;
+      font-weight: 600;
+      margin: 0 0 0.85rem;
+      color: var(--ps-text);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2.75rem;
+    }
+    .card {
+      background: var(--ps-surface);
+      border: 1px solid var(--ps-border);
+      border-radius: 9px;
+      padding: 1.2rem 1.25rem;
+    }
+    .card h3 {
+      font-family: "Newsreader", Georgia, "Times New Roman", serif;
+      font-size: 1.08rem;
+      font-weight: 600;
+      margin: 0 0 0.35rem;
+      color: var(--ps-text);
+    }
+    .card p {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--ps-text-muted);
+    }
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-top: 0.75rem;
+    }
+    .tag {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.74rem;
+      padding: 0.12rem 0.48rem;
+      border-radius: 4px;
+      border: 1px solid var(--ps-border);
+      background: var(--ps-surface-subtle);
+      color: var(--ps-text-muted);
+    }
+    .tag-ok { color: var(--ps-ok); border-color: color-mix(in srgb, var(--ps-ok) 35%, var(--ps-border)); }
+    .tag-info { color: var(--ps-info); border-color: color-mix(in srgb, var(--ps-info) 35%, var(--ps-border)); }
+    .tag-gold { color: var(--ps-gold); border-color: color-mix(in srgb, var(--ps-gold) 35%, var(--ps-border)); }
+    pre {
+      background: var(--ps-surface-subtle);
+      border: 1px solid var(--ps-border);
+      border-radius: 9px;
+      padding: 1.15rem 1.25rem;
+      overflow-x: auto;
+      font-size: 0.86rem;
+      line-height: 1.55;
+      margin: 0;
+    }
+    code {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.9em;
+    }
+    p code {
+      background: var(--ps-surface-subtle);
+      border: 1px solid var(--ps-border);
+      border-radius: 4px;
+      padding: 0.05rem 0.35rem;
+    }
+    .schema-url {
+      margin-top: 0.85rem;
+      font-size: 0.88rem;
+      color: var(--ps-text-muted);
+    }
+    .schema-url a {
+      color: var(--ps-accent);
+      text-decoration: none;
+    }
+    .schema-url a:hover {
+      color: var(--ps-accent-hover);
+      text-decoration: underline;
+    }
+    footer {
+      margin-top: 3.5rem;
+      padding-top: 1.4rem;
+      border-top: 1px solid var(--ps-border);
+      font-size: 0.88rem;
+      color: var(--ps-text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+    footer a {
+      color: var(--ps-accent);
+      text-decoration: none;
+    }
+    footer a:hover {
+      color: var(--ps-accent-hover);
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header>
+      <div class="wordmark-row">
+        <h1 class="wordmark">ParlorSpec</h1>
+        <span class="version-pill">v0.2</span>
+      </div>
+      <p class="lead">
+        An open, versioned JSON specification for game-agnostic social deduction and parlor game scripts.
+      </p>
+    </header>
+
+    <div class="actions">
+      <a class="btn btn-primary" href="./docs/v0.2/">Browse v0.2 Schema Docs</a>
+      <a class="btn btn-secondary" href="./schemas/v0.2/script.schema.json">Raw Schema (JSON)</a>
+      <a class="btn btn-secondary" href="https://github.com/jimatap/parlorspec/blob/main/SPEC.md">Read SPEC.md</a>
+      <a class="btn btn-secondary" href="https://github.com/jimatap/parlorspec">GitHub</a>
+    </div>
+
+    <section class="grid">
+      <div class="card">
+        <h3>Game-Agnostic Roles</h3>
+        <p>Six built-in archetypes plus custom <code>teams</code> definitions and <code>rule</code> / <code>variant</code> subtypes.</p>
+        <div class="tag-row">
+          <span class="tag tag-ok">citizen</span>
+          <span class="tag tag-info">stranger</span>
+          <span class="tag tag-gold">myth</span>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Structured Night Flows</h3>
+        <p>Separate <code>first</code> and <code>other</code> night ordering, host reminders, and discriminated guided actions.</p>
+        <div class="tag-row">
+          <span class="tag tag-info">pick_players</span>
+          <span class="tag tag-ok">show_number</span>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Strict &amp; Extensible</h3>
+        <p>JSON Schema Draft 2020-12 validation with OpenAPI-style <code>x-*</code> vendor extensions for app UI hints.</p>
+        <div class="tag-row">
+          <span class="tag tag-gold">x-*</span>
+          <span class="tag tag-info">2020-12</span>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Quick Start</h2>
+      <pre><code>{
+  "$schema": "https://parlorspec.org/schemas/v0.2/script.schema.json",
+  "parlorspec": "0.2.0",
+  "meta": {
+    "id": "lantern-hollow",
+    "name": "Lantern Hollow",
+    "storytellerTitle": "Storyteller"
+  },
+  "rules": {
+    "votingRule": "on_the_block"
+  },
+  "roles": [
+    {
+      "id": "watchman",
+      "name": "Watchman",
+      "team": "citizen",
+      "ability": "Each night, choose a player to learn if they are a Fiend."
+    }
+  ]
+}</code></pre>
+      <p class="schema-url">
+        Canonical schema URI: <a href="./schemas/v0.2/script.schema.json"><code>https://parlorspec.org/schemas/v0.2/script.schema.json</code></a>
+      </p>
+    </section>
+
+    <footer>
+      <span>Apache 2.0 License &middot; Pre-1.0 Draft</span>
+      <span>
+        <a href="./docs/v0.2/">Schema Reference</a>
+        &middot;
+        <a href="https://github.com/jimatap/parlorspec/blob/main/SPEC.md">SPEC.md</a>
+        &middot;
+        <a href="https://github.com/jimatap/parlorspec/blob/main/CHANGELOG.md">Changelog</a>
+      </span>
+    </footer>
+  </main>
+</body>
+</html>
