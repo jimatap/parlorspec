@@ -1,0 +1,901 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://parlorspec.org/schemas/v0.3/script.schema.json",
+  "title": "ParlorSpec Script (v0.3)",
+  "description": "Open, versioned JSON specification for game-agnostic social deduction and parlor game scripts.",
+  "type": "object",
+  "required": [
+    "parlorspec",
+    "meta",
+    "roles"
+  ],
+  "properties": {
+    "$schema": {
+      "title": "JSON Schema URI",
+      "description": "Optional URI reference to the ParlorSpec JSON Schema for editor validation and autocompletion.",
+      "type": "string",
+      "format": "uri",
+      "examples": [
+        "https://parlorspec.org/schemas/v0.3/script.schema.json"
+      ]
+    },
+    "parlorspec": {
+      "title": "ParlorSpec Version",
+      "description": "Semantic version of the ParlorSpec specification this script conforms to. Must be within the 0.3.x series for this schema.",
+      "type": "string",
+      "pattern": "^0\\.3\\.(0|[1-9][0-9]*)$",
+      "examples": [
+        "0.3.0"
+      ]
+    },
+    "meta": {
+      "$ref": "#/$defs/meta"
+    },
+    "rules": {
+      "$ref": "#/$defs/rules"
+    },
+    "teams": {
+      "title": "Custom Teams",
+      "description": "Optional list of custom team or faction definitions beyond the six built-in teams (citizen, stranger, accomplice, fiend, wanderer, myth).",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/teamDefinition"
+      }
+    },
+    "roles": {
+      "title": "Roles",
+      "description": "Ordered list of playable, drop-in, or rule-variant roles included in the script.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/role"
+      }
+    },
+    "statuses": {
+      "title": "Statuses",
+      "description": "Optional script-level status tokens that hosts or apps can apply to players (for example, poisoned, protected, or silenced).",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/status"
+      }
+    },
+    "jinxes": {
+      "title": "Jinxes",
+      "description": "Optional pairwise role interaction rules explaining how two roles behave when both are in play.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/jinx"
+      }
+    }
+  },
+  "patternProperties": {
+    "^x-": {
+      "description": "OpenAPI-style vendor extension field for application-specific metadata or UI hints."
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "idSlug": {
+      "title": "Identifier Slug",
+      "description": "Lowercase kebab-case or snake_case identifier unique within its collection.",
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:[-_][a-z0-9]+)*$",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "teamId": {
+      "title": "Team Identifier",
+      "description": "One of the six built-in teams or an ID declared in the top-level 'teams' array.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/builtInTeam"
+        },
+        {
+          "$ref": "#/$defs/idSlug"
+        }
+      ]
+    },
+    "meta": {
+      "title": "Script Metadata",
+      "description": "Descriptive and identifying metadata for the script.",
+      "type": "object",
+      "required": [
+        "id",
+        "name"
+      ],
+      "properties": {
+        "id": {
+          "title": "Script ID",
+          "description": "Stable lowercase kebab-case slug identifying the script.",
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "minLength": 1,
+          "maxLength": 64,
+          "examples": [
+            "midnight-manor"
+          ]
+        },
+        "name": {
+          "title": "Script Name",
+          "description": "Human-readable display title of the script.",
+          "type": "string",
+          "minLength": 1,
+          "examples": [
+            "Midnight Manor"
+          ]
+        },
+        "author": {
+          "title": "Author",
+          "description": "Name or handle of the script author or collective.",
+          "type": "string",
+          "minLength": 1,
+          "examples": [
+            "ParlorSpec Contributors"
+          ]
+        },
+        "version": {
+          "title": "Script Version",
+          "description": "Version string for the script itself (independent of the ParlorSpec version).",
+          "type": "string",
+          "minLength": 1,
+          "examples": [
+            "1.0.0"
+          ]
+        },
+        "difficulty": {
+          "title": "Difficulty",
+          "description": "Recommended player and host experience level for running this script.",
+          "type": "string",
+          "enum": [
+            "beginner",
+            "intermediate",
+            "advanced",
+            "expert"
+          ]
+        },
+        "description": {
+          "title": "Description",
+          "description": "Short summary of the script's theme, mechanics, or tone.",
+          "type": "string"
+        },
+        "storytellerTitle": {
+          "title": "Host / Storyteller Title",
+          "description": "Optional game-specific title for the host or moderator (e.g., 'Storyteller', 'Moderator', 'Narrator').",
+          "type": "string",
+          "minLength": 1,
+          "examples": [
+            "Storyteller",
+            "Moderator"
+          ]
+        }
+      },
+      "patternProperties": {
+        "^x-": {
+          "description": "Vendor extension field on script metadata."
+        }
+      },
+      "additionalProperties": false
+    },
+    "rules": {
+      "title": "Script Rules",
+      "description": "Optional default mechanical rules for running the script. Applications may allow the host to override these per table.",
+      "type": "object",
+      "properties": {
+        "votingRule": {
+          "title": "Voting Rule",
+          "description": "Default voting mechanic for nominations or daytime votes. `on_the_block`: tracks the day's leader on the block, clears on ties, and requires max(ceil(living / 2), dayHighVotes + 1) to take the block. `strict_majority`: independent floor(living / 2) + 1 per vote. `half_up`: independent ceil(living / 2) per vote. `plurality`: tracks vote totals without a pass/fail threshold.",
+          "type": "string",
+          "enum": [
+            "on_the_block",
+            "strict_majority",
+            "half_up",
+            "plurality"
+          ]
+        },
+        "distributions": {
+          "title": "Player Count Distributions",
+          "description": "Optional mapping from positive integer player-count strings (e.g., '5' through '15') to team-count maps. Each row's counts must sum to its player-count key.",
+          "type": "object",
+          "minProperties": 1,
+          "patternProperties": {
+            "^[1-9][0-9]*$": {
+              "title": "Team Count Row",
+              "description": "Mapping of team IDs (built-in or declared in 'teams') to non-negative role counts summing to the player-count key.",
+              "type": "object",
+              "minProperties": 1,
+              "patternProperties": {
+                "^[a-z0-9]+(?:[-_][a-z0-9]+)*$": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        "overflowTeam": {
+          "$ref": "#/$defs/teamId",
+          "title": "Overflow Team",
+          "description": "Optional team ID (built-in or declared in 'teams') assigned to extra players above the largest defined key in 'distributions' (e.g., 'wanderer')."
+        }
+      },
+      "patternProperties": {
+        "^x-": {
+          "description": "Vendor extension field on script rules."
+        }
+      },
+      "additionalProperties": false
+    },
+    "builtInTeam": {
+      "title": "Built-in Team",
+      "description": "Standard game-agnostic role faction/category: 'citizen' (core good), 'stranger' (handicapped or unconventional good), 'accomplice' (supporting evil), 'fiend' (primary evil), 'wanderer' (drop-in or neutral player), 'myth' (table-level rule or variant modifier).",
+      "type": "string",
+      "enum": [
+        "citizen",
+        "stranger",
+        "accomplice",
+        "fiend",
+        "wanderer",
+        "myth"
+      ]
+    },
+    "teamDefinition": {
+      "title": "Custom Team Definition",
+      "description": "Definition of a custom faction or role category referenced by roles in this script.",
+      "type": "object",
+      "required": [
+        "id",
+        "name"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/idSlug",
+          "title": "Team ID",
+          "description": "Unique slug identifier for this custom team."
+        },
+        "name": {
+          "title": "Team Name",
+          "description": "Human-readable display name for the team.",
+          "type": "string",
+          "minLength": 1
+        },
+        "alignment": {
+          "title": "Alignment",
+          "description": "Broad strategic alignment of the team, if applicable.",
+          "type": "string",
+          "enum": [
+            "good",
+            "evil",
+            "neutral",
+            "none"
+          ]
+        },
+        "description": {
+          "title": "Team Description",
+          "description": "Optional explanation of this team's win condition or role in the game.",
+          "type": "string"
+        }
+      },
+      "patternProperties": {
+        "^x-": {
+          "description": "Vendor extension field on a custom team definition."
+        }
+      },
+      "additionalProperties": false
+    },
+    "setupModifier": {
+      "title": "Setup Modifier",
+      "description": "Machine-readable setup composition modifier applied when the parent role is in play.",
+      "type": "object",
+      "required": [
+        "kind",
+        "team"
+      ],
+      "properties": {
+        "kind": {
+          "title": "Modifier Kind",
+          "description": "Discriminator identifying the type of setup modification.",
+          "const": "team_delta"
+        },
+        "team": {
+          "$ref": "#/$defs/teamId",
+          "title": "Target Team",
+          "description": "Built-in or custom team whose count is adjusted."
+        },
+        "replaces": {
+          "$ref": "#/$defs/teamId",
+          "title": "Replaced Team",
+          "description": "Optional built-in or custom team whose count is offset by the inverse of this delta (e.g., 'citizen')."
+        },
+        "delta": {
+          "title": "Fixed Delta",
+          "description": "Non-zero integer adjustment to apply to 'team' (for example, +2 or -1). Mutually exclusive with 'choices'.",
+          "type": "integer",
+          "not": {
+            "const": 0
+          }
+        },
+        "choices": {
+          "title": "Choice Deltas",
+          "description": "Non-empty list of unique integer adjustments the host may choose from (for example, [-1, 1] or [0, 1, 2]). Mutually exclusive with 'delta'.",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "integer"
+          }
+        }
+      },
+      "oneOf": [
+        {
+          "title": "Fixed Delta",
+          "required": [
+            "delta"
+          ],
+          "properties": {
+            "delta": {}
+          }
+        },
+        {
+          "title": "Choice Deltas",
+          "required": [
+            "choices"
+          ],
+          "properties": {
+            "choices": {}
+          }
+        }
+      ],
+      "patternProperties": {
+        "^x-": {
+          "description": "Vendor extension field on a setup modifier."
+        }
+      },
+      "additionalProperties": false
+    },
+    "roleReminder": {
+      "title": "Role Reminder Token",
+      "description": "A reminder token label (string shorthand) or a structured reminder token with a label and optional description.",
+      "oneOf": [
+        {
+          "title": "Reminder Label Shorthand",
+          "description": "Short human-readable label for the reminder token.",
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "title": "Detailed Reminder Token",
+          "description": "Structured reminder token with a label and optional description for tooltips or host reference.",
+          "type": "object",
+          "required": [
+            "label"
+          ],
+          "properties": {
+            "label": {
+              "title": "Reminder Label",
+              "description": "Short human-readable label displayed on the reminder token.",
+              "type": "string",
+              "minLength": 1
+            },
+            "description": {
+              "title": "Reminder Description",
+              "description": "Optional tooltip or mechanical explanation for this reminder token. If omitted, applications should fall back to the parent role's ability text.",
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "patternProperties": {
+            "^x-": {
+              "description": "Vendor extension field on a role reminder token."
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "role": {
+      "title": "Role",
+      "description": "A character, faction role, or table-level rule modifier included in the script.",
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "team",
+        "ability"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/idSlug",
+          "title": "Role ID",
+          "description": "Unique identifier for the role within this script."
+        },
+        "name": {
+          "title": "Role Name",
+          "description": "Human-readable display name of the role.",
+          "type": "string",
+          "minLength": 1
+        },
+        "team": {
+          "$ref": "#/$defs/teamId",
+          "title": "Team",
+          "description": "Faction or category this role belongs to. Must be one of the six built-in teams or an ID declared in the top-level 'teams' array."
+        },
+        "subtype": {
+          "title": "Role Subtype",
+          "description": "Optional classification for special or non-player roles (typically paired with the 'myth' team).",
+          "type": "string",
+          "enum": [
+            "rule",
+            "variant"
+          ]
+        },
+        "ability": {
+          "title": "Ability Text",
+          "description": "Full human-readable description of the role's ability.",
+          "type": "string",
+          "minLength": 1
+        },
+        "setup": {
+          "title": "Modifies Setup",
+          "description": "Whether this role alters game setup (for example, changing team counts or adding extra roles).",
+          "type": "boolean",
+          "default": false
+        },
+        "setupModifiers": {
+          "title": "Setup Modifiers",
+          "description": "Optional machine-readable setup composition modifiers applied when this role is in play.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/setupModifier"
+          }
+        },
+        "reminders": {
+          "title": "Reminder Tokens",
+          "description": "List of reminder tokens (string shorthands or detailed objects with optional descriptions) associated with this role for host bookkeeping.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/roleReminder"
+          }
+        },
+        "imageUrl": {
+          "title": "Image URL",
+          "description": "Optional URI pointing to artwork or an icon representing this role.",
+          "type": "string",
+          "format": "uri"
+        },
+        "night": {
+          "$ref": "#/$defs/roleNight"
+        }
+      },
+      "patternProperties": {
+        "^x-": {
+          "description": "Vendor extension field on a role (e.g., x-accentColor, x-iconKey)."
+        }
+      },
+      "additionalProperties": false
+    },
+    "roleNight": {
+      "title": "Role Night Schedule",
+      "description": "Night wake order, host reminders, and optional guided actions for the first night and subsequent nights.",
+      "type": "object",
+      "properties": {
+        "first": {
+          "$ref": "#/$defs/nightStep",
+          "title": "First Night",
+          "description": "Wake configuration for the first night of the game."
+        },
+        "other": {
+          "$ref": "#/$defs/nightStep",
+          "title": "Other Nights",
+          "description": "Wake configuration for every night after the first."
+        }
+      },
+      "patternProperties": {
+        "^x-": {
+          "description": "Vendor extension field on a role's night schedule."
+        }
+      },
+      "additionalProperties": false
+    },
+    "nightStep": {
+      "title": "Night Step",
+      "description": "A single night wake entry for a role. An order of 0 or omitted means the role does not wake on that night.",
+      "type": "object",
+      "properties": {
+        "order": {
+          "title": "Wake Order",
+          "description": "Numeric sort priority for waking this role. Lower positive numbers wake earlier; 0 or omitted means the role does not wake.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "reminder": {
+          "title": "Host Reminder",
+          "description": "Instructional text displayed to the host when running this night step.",
+          "type": "string"
+        },
+        "action": {
+          "$ref": "#/$defs/nightAction"
+        }
+      },
+      "patternProperties": {
+        "^x-": {
+          "description": "Vendor extension field on a night step (e.g., x-sound, x-animation)."
+        }
+      },
+      "additionalProperties": false
+    },
+    "nightActionReply": {
+      "title": "Action Reply Type",
+      "description": "Expected type of feedback the host gives back to the waking player.",
+      "type": "string",
+      "enum": [
+        "yes_no",
+        "number",
+        "role",
+        "players"
+      ]
+    },
+    "nightAction": {
+      "title": "Guided Night Action",
+      "description": "Optional structured interaction describing what the waking player selects or receives from the host.",
+      "oneOf": [
+        {
+          "title": "Pick Players",
+          "description": "The waking player chooses one or more players (an exact 'count' or a 'minCount'/'maxCount' range), optionally receiving a reply from the host.",
+          "type": "object",
+          "required": [
+            "kind"
+          ],
+          "properties": {
+            "kind": {
+              "const": "pick_players"
+            },
+            "count": {
+              "title": "Exact Selection Count",
+              "description": "Exact number of players the waking player must choose. Mutually exclusive with 'minCount' and 'maxCount'.",
+              "type": "integer",
+              "minimum": 1
+            },
+            "minCount": {
+              "title": "Minimum Selection Count",
+              "description": "Minimum number of players the waking player may choose (must be <= 'maxCount' when both are set). Mutually exclusive with 'count'.",
+              "type": "integer",
+              "minimum": 0
+            },
+            "maxCount": {
+              "title": "Maximum Selection Count",
+              "description": "Maximum number of players the waking player may choose (must be >= 'minCount' when both are set). Mutually exclusive with 'count'.",
+              "type": "integer",
+              "minimum": 1
+            },
+            "prompt": {
+              "title": "Prompt",
+              "description": "Optional short prompt shown to the player or host.",
+              "type": "string"
+            },
+            "reply": {
+              "$ref": "#/$defs/nightActionReply"
+            }
+          },
+          "oneOf": [
+            {
+              "title": "Exact Count",
+              "required": [
+                "count"
+              ],
+              "properties": {
+                "count": {}
+              }
+            },
+            {
+              "title": "Count Range",
+              "anyOf": [
+                {
+                  "required": [
+                    "minCount"
+                  ],
+                  "properties": {
+                    "minCount": {}
+                  }
+                },
+                {
+                  "required": [
+                    "maxCount"
+                  ],
+                  "properties": {
+                    "maxCount": {}
+                  }
+                }
+              ]
+            }
+          ],
+          "patternProperties": {
+            "^x-": {
+              "description": "Vendor extension field on a night action."
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "title": "Pick Roles",
+          "description": "The waking player chooses one or more roles (an exact 'count' or a 'minCount'/'maxCount' range), optionally receiving a reply from the host.",
+          "type": "object",
+          "required": [
+            "kind"
+          ],
+          "properties": {
+            "kind": {
+              "const": "pick_roles"
+            },
+            "count": {
+              "title": "Exact Selection Count",
+              "description": "Exact number of roles the waking player must choose. Mutually exclusive with 'minCount' and 'maxCount'.",
+              "type": "integer",
+              "minimum": 1
+            },
+            "minCount": {
+              "title": "Minimum Selection Count",
+              "description": "Minimum number of roles the waking player may choose (must be <= 'maxCount' when both are set). Mutually exclusive with 'count'.",
+              "type": "integer",
+              "minimum": 0
+            },
+            "maxCount": {
+              "title": "Maximum Selection Count",
+              "description": "Maximum number of roles the waking player may choose (must be >= 'minCount' when both are set). Mutually exclusive with 'count'.",
+              "type": "integer",
+              "minimum": 1
+            },
+            "prompt": {
+              "title": "Prompt",
+              "description": "Optional short prompt shown to the player or host.",
+              "type": "string"
+            },
+            "reply": {
+              "$ref": "#/$defs/nightActionReply"
+            }
+          },
+          "oneOf": [
+            {
+              "title": "Exact Count",
+              "required": [
+                "count"
+              ],
+              "properties": {
+                "count": {}
+              }
+            },
+            {
+              "title": "Count Range",
+              "anyOf": [
+                {
+                  "required": [
+                    "minCount"
+                  ],
+                  "properties": {
+                    "minCount": {}
+                  }
+                },
+                {
+                  "required": [
+                    "maxCount"
+                  ],
+                  "properties": {
+                    "maxCount": {}
+                  }
+                }
+              ]
+            }
+          ],
+          "patternProperties": {
+            "^x-": {
+              "description": "Vendor extension field on a night action."
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "title": "Show Number",
+          "description": "The host shows a numeric value to the waking player.",
+          "type": "object",
+          "required": [
+            "kind"
+          ],
+          "properties": {
+            "kind": {
+              "const": "show_number"
+            },
+            "prompt": {
+              "title": "Prompt",
+              "description": "Optional short prompt describing what the number represents.",
+              "type": "string"
+            }
+          },
+          "patternProperties": {
+            "^x-": {
+              "description": "Vendor extension field on a night action."
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "title": "Yes / No",
+          "description": "The host communicates a binary yes or no signal to the waking player.",
+          "type": "object",
+          "required": [
+            "kind"
+          ],
+          "properties": {
+            "kind": {
+              "const": "yes_no"
+            },
+            "prompt": {
+              "title": "Prompt",
+              "description": "Optional short prompt describing what the yes/no answer means.",
+              "type": "string"
+            }
+          },
+          "patternProperties": {
+            "^x-": {
+              "description": "Vendor extension field on a night action."
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "title": "Show Info",
+          "description": "The host reveals players, roles, or general information to the waking player.",
+          "type": "object",
+          "required": [
+            "kind"
+          ],
+          "properties": {
+            "kind": {
+              "const": "show_info"
+            },
+            "count": {
+              "title": "Exact Info Item Count",
+              "description": "Optional exact number of items (e.g., players or roles) to reveal. Mutually exclusive with 'minCount' and 'maxCount'.",
+              "type": "integer",
+              "minimum": 1
+            },
+            "minCount": {
+              "title": "Minimum Info Item Count",
+              "description": "Optional minimum number of items to reveal (must be <= 'maxCount' when both are set). Mutually exclusive with 'count'.",
+              "type": "integer",
+              "minimum": 0
+            },
+            "maxCount": {
+              "title": "Maximum Info Item Count",
+              "description": "Optional maximum number of items to reveal (must be >= 'minCount' when both are set). Mutually exclusive with 'count'.",
+              "type": "integer",
+              "minimum": 1
+            },
+            "prompt": {
+              "title": "Prompt",
+              "description": "Optional short prompt describing the information to reveal.",
+              "type": "string"
+            }
+          },
+          "dependentSchemas": {
+            "count": {
+              "properties": {
+                "minCount": false,
+                "maxCount": false
+              }
+            }
+          },
+          "patternProperties": {
+            "^x-": {
+              "description": "Vendor extension field on a night action."
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "title": "Board Peek",
+          "description": "The host allows the waking player to view the full game board or table state.",
+          "type": "object",
+          "required": [
+            "kind"
+          ],
+          "properties": {
+            "kind": {
+              "const": "board_peek"
+            },
+            "prompt": {
+              "title": "Prompt",
+              "description": "Optional short prompt or reminder for the peek.",
+              "type": "string"
+            }
+          },
+          "patternProperties": {
+            "^x-": {
+              "description": "Vendor extension field on a night action."
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "status": {
+      "title": "Status Token",
+      "description": "A script-level status effect or marker that can be attached to a player.",
+      "type": "object",
+      "required": [
+        "id",
+        "label"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/idSlug",
+          "title": "Status ID",
+          "description": "Unique identifier for the status within this script."
+        },
+        "label": {
+          "title": "Status Label",
+          "description": "Short human-readable label displayed on the status token.",
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "title": "Status Description",
+          "description": "Optional explanation of what this status means mechanically.",
+          "type": "string"
+        },
+        "color": {
+          "title": "Color",
+          "description": "Optional visual color hint (e.g., hex color or semantic color token).",
+          "type": "string",
+          "minLength": 1
+        },
+        "icon": {
+          "title": "Icon",
+          "description": "Optional visual icon hint (e.g., icon identifier or symbol).",
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "patternProperties": {
+        "^x-": {
+          "description": "Vendor extension field on a status token."
+        }
+      },
+      "additionalProperties": false
+    },
+    "jinx": {
+      "title": "Role Jinx",
+      "description": "A pairwise interaction rule clarifying how two roles behave together in the same script.",
+      "type": "object",
+      "required": [
+        "roles",
+        "reason"
+      ],
+      "properties": {
+        "roles": {
+          "title": "Jinxed Roles",
+          "description": "Exactly two distinct role IDs that must exist in the script's 'roles' array.",
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/idSlug"
+          }
+        },
+        "reason": {
+          "title": "Interaction Rule",
+          "description": "Human-readable explanation of the special interaction between the two roles.",
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "patternProperties": {
+        "^x-": {
+          "description": "Vendor extension field on a jinx entry."
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "parlorspec": "0.3.0",
+  "meta": {
+    "id": "invalid-distribution-sum",
+    "name": "Invalid Distribution Sum"
+  },
+  "rules": {
+    "distributions": {
+      "7": {
+        "citizen": 3,
+        "stranger": 1,
+        "accomplice": 1,
+        "fiend": 1
+      }
+    }
+  },
+  "roles": [
+    {
+      "id": "watchman",
+      "name": "Watchman",
+      "team": "citizen",
+      "ability": "Basic role."
+    }
+  ]
+}

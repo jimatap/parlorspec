@@ -1,6 +1,6 @@
 {
-  "$schema": "https://parlorspec.org/schemas/v0.2/script.schema.json",
-  "parlorspec": "0.2.0",
+  "$schema": "https://parlorspec.org/schemas/v0.3/script.schema.json",
+  "parlorspec": "0.3.0",
   "meta": {
     "id": "minimal-village",
     "name": "Minimal Village"

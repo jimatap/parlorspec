@@ -230,7 +230,7 @@
     <header>
       <div class="wordmark-row">
         <h1 class="wordmark">ParlorSpec</h1>
-        <span class="version-pill">v0.2</span>
+        <span class="version-pill">v0.3</span>
       </div>
       <p class="lead">
         An open, versioned JSON specification for game-agnostic social deduction and parlor game scripts.
@@ -238,28 +238,28 @@
     </header>
 
     <div class="actions">
-      <a class="btn btn-primary" href="./docs/v0.2/">Browse v0.2 Schema Docs</a>
-      <a class="btn btn-secondary" href="./schemas/v0.2/script.schema.json">Raw Schema (JSON)</a>
+      <a class="btn btn-primary" href="./docs/v0.3/">Browse v0.3 Schema Docs</a>
+      <a class="btn btn-secondary" href="./schemas/v0.3/script.schema.json">Raw Schema (JSON)</a>
       <a class="btn btn-secondary" href="https://github.com/jimatap/parlorspec/blob/main/SPEC.md">Read SPEC.md</a>
       <a class="btn btn-secondary" href="https://github.com/jimatap/parlorspec">GitHub</a>
     </div>
 
     <section class="grid">
       <div class="card">
-        <h3>Game-Agnostic Roles</h3>
-        <p>Six built-in archetypes plus custom <code>teams</code> definitions and <code>rule</code> / <code>variant</code> subtypes.</p>
+        <h3>Game-Agnostic Roles &amp; Setup</h3>
+        <p>Six built-in archetypes, custom <code>teams</code>, <code>setupModifiers</code>, player-count <code>distributions</code>, and rich <code>reminders</code>.</p>
         <div class="tag-row">
-          <span class="tag tag-ok">citizen</span>
-          <span class="tag tag-info">stranger</span>
-          <span class="tag tag-gold">myth</span>
+          <span class="tag tag-ok">setupModifiers</span>
+          <span class="tag tag-info">distributions</span>
+          <span class="tag tag-gold">reminders</span>
         </div>
       </div>
       <div class="card">
         <h3>Structured Night Flows</h3>
-        <p>Separate <code>first</code> and <code>other</code> night ordering, host reminders, and discriminated guided actions.</p>
+        <p>Separate <code>first</code> and <code>other</code> night ordering, host reminders, and guided actions with exact counts or <code>minCount</code>/<code>maxCount</code> ranges.</p>
         <div class="tag-row">
           <span class="tag tag-info">pick_players</span>
-          <span class="tag tag-ok">show_number</span>
+          <span class="tag tag-ok">minCount..maxCount</span>
         </div>
       </div>
       <div class="card">
@@ -275,34 +275,46 @@
     <section>
       <h2>Quick Start</h2>
       <pre><code>{
-  "$schema": "https://parlorspec.org/schemas/v0.2/script.schema.json",
-  "parlorspec": "0.2.0",
+  "$schema": "https://parlorspec.org/schemas/v0.3/script.schema.json",
+  "parlorspec": "0.3.0",
   "meta": {
     "id": "lantern-hollow",
     "name": "Lantern Hollow",
     "storytellerTitle": "Storyteller"
   },
   "rules": {
-    "votingRule": "on_the_block"
+    "votingRule": "on_the_block",
+    "distributions": {
+      "5": { "citizen": 3, "stranger": 0, "accomplice": 1, "fiend": 1 }
+    },
+    "overflowTeam": "wanderer"
   },
   "roles": [
     {
-      "id": "watchman",
-      "name": "Watchman",
+      "id": "bellringer",
+      "name": "Bellringer",
       "team": "citizen",
-      "ability": "Each night, choose a player to learn if they are a Fiend."
+      "ability": "Each night, choose 1 to 2 players: you learn how many are evil.",
+      "reminders": [
+        { "label": "Echo", "description": "Selected on the previous night." }
+      ]
     }
   ]
 }</code></pre>
       <p class="schema-url">
-        Canonical schema URI: <a href="./schemas/v0.2/script.schema.json"><code>https://parlorspec.org/schemas/v0.2/script.schema.json</code></a>
+        Canonical schema URI: <a href="./schemas/v0.3/script.schema.json"><code>https://parlorspec.org/schemas/v0.3/script.schema.json</code></a>
+      </p>
+      <p class="schema-url">
+        Archived versions: <a href="./docs/v0.2/">v0.2 Docs</a> &middot; <a href="./schemas/v0.2/script.schema.json">v0.2 Raw Schema (JSON)</a>
       </p>
     </section>
 
     <footer>
       <span>Apache 2.0 License &middot; Pre-1.0 Draft</span>
       <span>
-        <a href="./docs/v0.2/">Schema Reference</a>
+        <a href="./docs/v0.3/">v0.3 Reference</a>
+        &middot;
+        <a href="./docs/v0.2/">v0.2 Archive</a>
         &middot;
         <a href="https://github.com/jimatap/parlorspec/blob/main/SPEC.md">SPEC.md</a>
         &middot;

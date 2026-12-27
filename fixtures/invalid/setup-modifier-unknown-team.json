@@ -1,0 +1,24 @@
+{
+  "parlorspec": "0.3.0",
+  "meta": {
+    "id": "invalid-setup-modifier-team",
+    "name": "Invalid Setup Modifier Unknown Team"
+  },
+  "roles": [
+    {
+      "id": "baroness",
+      "name": "Baroness",
+      "team": "accomplice",
+      "ability": "References an undeclared team in setupModifiers.",
+      "setup": true,
+      "setupModifiers": [
+        {
+          "kind": "team_delta",
+          "team": "ghosts",
+          "replaces": "citizen",
+          "delta": 1
+        }
+      ]
+    }
+  ]
+}

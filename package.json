@@ -1,6 +1,6 @@
 {
   "name": "parlorspec",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Open, versioned JSON specification for game-agnostic social deduction and parlor game scripts.",
   "type": "module",
   "license": "Apache-2.0",
@@ -16,7 +16,9 @@
     "README.md"
   ],
   "exports": {
-    ".": "./schemas/v0.2/script.schema.json",
+    ".": "./schemas/v0.3/script.schema.json",
+    "./v0.3": "./schemas/v0.3/script.schema.json",
+    "./schemas/v0.3/script.schema.json": "./schemas/v0.3/script.schema.json",
     "./v0.2": "./schemas/v0.2/script.schema.json",
     "./schemas/v0.2/script.schema.json": "./schemas/v0.2/script.schema.json"
   },

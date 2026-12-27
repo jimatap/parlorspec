@@ -1,0 +1,20 @@
+{
+  "parlorspec": "0.3.0",
+  "meta": {
+    "id": "invalid-reminder-missing-label",
+    "name": "Invalid Reminder Missing Label"
+  },
+  "roles": [
+    {
+      "id": "bellringer",
+      "name": "Bellringer",
+      "team": "citizen",
+      "ability": "Reminder object is missing required label.",
+      "reminders": [
+        {
+          "description": "Missing label field."
+        }
+      ]
+    }
+  ]
+}

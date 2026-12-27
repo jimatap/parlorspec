@@ -1,0 +1,25 @@
+{
+  "parlorspec": "0.3.0",
+  "meta": {
+    "id": "invalid-distribution-team",
+    "name": "Invalid Distribution Unknown Team"
+  },
+  "rules": {
+    "distributions": {
+      "5": {
+        "citizen": 3,
+        "vampires": 1,
+        "fiend": 1
+      }
+    },
+    "overflowTeam": "wanderer"
+  },
+  "roles": [
+    {
+      "id": "watchman",
+      "name": "Watchman",
+      "team": "citizen",
+      "ability": "Basic role."
+    }
+  ]
+}

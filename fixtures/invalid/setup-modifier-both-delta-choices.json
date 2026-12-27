@@ -1,0 +1,25 @@
+{
+  "parlorspec": "0.3.0",
+  "meta": {
+    "id": "invalid-setup-modifier-mixed",
+    "name": "Invalid Setup Modifier Mixed Delta and Choices"
+  },
+  "roles": [
+    {
+      "id": "baroness",
+      "name": "Baroness",
+      "team": "accomplice",
+      "ability": "Mixes delta and choices.",
+      "setup": true,
+      "setupModifiers": [
+        {
+          "kind": "team_delta",
+          "team": "stranger",
+          "replaces": "citizen",
+          "delta": 2,
+          "choices": [-1, 1]
+        }
+      ]
+    }
+  ]
+}

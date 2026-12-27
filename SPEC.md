@@ -1,7 +1,7 @@
-# ParlorSpec v0.2 Specification
+# ParlorSpec v0.3 Specification
 
-**Version:** `0.2.0` (Pre-1.0 Draft)  
-**Canonical Schema:** `https://parlorspec.org/schemas/v0.2/script.schema.json`  
+**Version:** `0.3.0` (Pre-1.0 Draft)  
+**Canonical Schema:** `https://parlorspec.org/schemas/v0.3/script.schema.json`  
 **JSON Schema Dialect:** Draft 2020-12  
 
 The key words **MUST**, **MUST NOT**, **REQUIRED**, **SHALL**, **SHALL NOT**, **SHOULD**, **SHOULD NOT**, **RECOMMENDED**, **MAY**, and **OPTIONAL** in this document are to be interpreted as described in [RFC 2119](https://datatracker.ietf.org/doc/html/rfc2119).
@@ -15,9 +15,9 @@ ParlorSpec defines an open, versioned, game-agnostic JSON format for describing 
 A ParlorSpec document describes:
 
 - Script identity and metadata (`meta`)
-- Optional default table rules such as voting mechanics (`rules`)
+- Optional default table rules, including voting mechanics (`rules.votingRule`) and player-count team distributions (`rules.distributions`, `rules.overflowTeam`)
 - Optional custom factions/teams (`teams`)
-- Playable roles, drop-in roles, and rule-variant modifiers (`roles`), including night wake order and guided host actions
+- Playable roles, drop-in roles, and rule-variant modifiers (`roles`), including setup modifiers (`setupModifiers`), structured reminder tokens (`reminders`), night wake order, and guided host actions
 - Script-level status tokens (`statuses`)
 - Pairwise role interaction rules (`jinxes`)
 - Application-specific vendor extensions (`x-*`)
@@ -30,10 +30,10 @@ This specification defines both the structural rules enforced by `script.schema.
 
 ParlorSpec follows [Semantic Versioning 2.0.0](https://semver.org/):
 
-- **Pre-1.0 (`0.x.y`)**: Minor bumps (`0.2.0` → `0.3.0`) MAY introduce breaking schema changes. Patch bumps (`0.2.0` → `0.2.1`) MUST remain backward-compatible within the `0.2.x` line (clarifications, documentation fixes, or non-breaking constraint relaxations).
+- **Pre-1.0 (`0.x.y`)**: Minor bumps (`0.2.0` → `0.3.0`) MAY introduce breaking schema changes. Patch bumps (`0.3.0` → `0.3.1`) MUST remain backward-compatible within the `0.3.x` line (clarifications, documentation fixes, or non-breaking constraint relaxations).
 - **Post-1.0 (`MAJOR.MINOR.PATCH`)**: Breaking changes require a `MAJOR` increment.
-- **Schema Paths**: Schemas are published at minor-version paths (`https://parlorspec.org/schemas/v0.2/script.schema.json`) during `0.x`.
-- **Document Declaration**: Every script MUST declare a top-level `parlorspec` string matching the version it targets (e.g., `"0.2.0"`). For `v0.2`, `parlorspec` MUST match `^0\.2\.(0|[1-9][0-9]*)$`.
+- **Schema Paths**: Published minor-version schemas are immutable. Each minor release is published at its own path (e.g., `https://parlorspec.org/schemas/v0.2/script.schema.json` and `https://parlorspec.org/schemas/v0.3/script.schema.json`).
+- **Document Declaration**: Every script MUST declare a top-level `parlorspec` string matching the version it targets (e.g., `"0.3.0"`). For `v0.3`, `parlorspec` MUST match `^0\.3\.(0|[1-9][0-9]*)$`.
 
 ---
 
@@ -58,13 +58,62 @@ ParlorSpec defines six built-in game-agnostic team identifiers:
 | `wanderer` | Drop-in, late-joining, or neutral role | Neutral |
 | `myth` | Table-level rule modifier or game variant | None |
 
-Every `role.team` MUST either:
+Every team reference (`role.team`, `setupModifier.team`, `setupModifier.replaces`, keys inside `rules.distributions[count]`, and `rules.overflowTeam`) MUST either:
 - Be one of the six built-in team IDs above, **OR**
 - Match the `id` of an entry declared in the top-level `teams` array.
 
 Roles with `team: "myth"` MAY specify `subtype: "rule"` (an ongoing house/table rule) or `subtype: "variant"` (a script variant modifier).
 
-### 3.3 Jinx Referential Integrity
+### 3.3 Role Reminders (`role.reminders`)
+
+Each entry in `role.reminders` conforms to `$defs.roleReminder` and MAY be either:
+
+- **String shorthand**: A non-empty string representing the reminder token label (e.g., `"Dead"`), **OR**
+- **Detailed object**: An object with a required non-empty `label`, an optional non-empty `description`, and optional `x-*` vendor extensions.
+
+```json
+"reminders": [
+  "Heard",
+  {
+    "label": "Echo",
+    "description": "This player was selected by the Bellringer on the previous night."
+  }
+]
+```
+
+**Tooltip Fallback:** When displaying a tooltip or detailed explanation for a reminder token, consuming applications SHOULD display the reminder's `description` if present, and otherwise fall back to the parent role's `ability` text.
+
+### 3.4 Setup Composition Modifiers (`role.setupModifiers`)
+
+Roles that modify team composition during setup (typically paired with `"setup": true`) MAY declare a `setupModifiers` array of machine-readable modifiers.
+
+In `v0.3`, the supported modifier kind is `"team_delta"`:
+
+| Field | Required | Type / Constraints | Semantics |
+| :--- | :--- | :--- | :--- |
+| `kind` | Yes | `"team_delta"` | Discriminator identifying a team-count adjustment. |
+| `team` | Yes | Built-in team or custom `idSlug` | Team whose count is adjusted. |
+| `replaces` | No | Built-in team or custom `idSlug` | Optional team whose count is offset by the inverse delta (e.g., `"citizen"`). |
+| `delta` | XOR `choices` | Non-zero integer | Fixed adjustment applied to `team` (e.g., `2`, `-1`). |
+| `choices` | XOR `delta` | Non-empty array of unique integers | Host-selectable adjustments (e.g., `[-1, 1]`, `[0, 1, 2]`). |
+
+1. Each `team_delta` modifier MUST specify **exactly one** of `delta` or `choices` (MUST NOT specify both or neither).
+2. Both `team` and `replaces` (when present) MUST reference a built-in team or a team declared in top-level `teams`.
+3. `setupModifiers` items MAY include `x-*` vendor extensions.
+
+```json
+"setup": true,
+"setupModifiers": [
+  {
+    "kind": "team_delta",
+    "team": "stranger",
+    "replaces": "citizen",
+    "delta": 2
+  }
+]
+```
+
+### 3.5 Jinx Referential Integrity
 
 Each entry in `jinxes` contains `roles: [roleA, roleB]` and `reason`.
 
@@ -74,16 +123,18 @@ Each entry in `jinxes` contains `roles: [roleA, roleB]` and `reason`.
 
 ---
 
-## 4. Script Rules & `votingRule` Semantics
+## 4. Script Rules (`rules`)
 
-The optional `rules.votingRule` field declares the script's default daytime voting mechanic. Consuming applications MAY allow the host/Storyteller to override this setting per table.
+The optional `rules` object declares default mechanical rules for running the script. Consuming applications MAY allow the host/Storyteller to override these settings per table.
+
+### 4.1 `votingRule` Semantics
 
 Let:
 - `living` = the number of living players eligible to determine the vote threshold (an integer $\ge 1$).
 - `dayHighVotes` = the highest vote total achieved by any nomination so far during the current day (initially `0`).
 - `votes` = the number of votes cast for the current nomination.
 
-### 4.1 `"on_the_block"`
+#### `"on_the_block"`
 
 Tracks the day's current leader "on the block" (marked for execution/elimination at the end of the day):
 
@@ -98,7 +149,7 @@ Tracks the day's current leader "on the block" (marked for execution/elimination
 4. **When `votes < ceil(living / 2)` or `votes < dayHighVotes`:**
    - The nomination fails and the current block state is unchanged.
 
-### 4.2 `"strict_majority"`
+#### `"strict_majority"`
 
 Each vote is evaluated independently with a strict majority threshold:
 
@@ -107,7 +158,7 @@ $$\text{threshold} = \lfloor \text{living} / 2 \rfloor + 1$$
 - Passes if `votes >= threshold`.
 - Does not carry a "block" state across nominations. Well-suited for proposal games and majority Werewolf.
 
-### 4.3 `"half_up"`
+#### `"half_up"`
 
 Each vote is evaluated independently with a ceiling-half threshold:
 
@@ -116,10 +167,30 @@ $$\text{threshold} = \lceil \text{living} / 2 \rceil$$
 - Passes if `votes >= threshold`.
 - Does not carry a "block" state across nominations.
 
-### 4.4 `"plurality"`
+#### `"plurality"`
 
 - No pass/fail threshold is enforced per vote.
 - Applications track vote totals across candidates and determine the outcome by highest vote count (or host adjudication on ties). Well-suited for plurality Werewolf and One Night games.
+
+### 4.2 Player Count Distributions (`rules.distributions` & `rules.overflowTeam`)
+
+Scripts MAY declare baseline team counts by player count under `rules.distributions`, plus an optional `rules.overflowTeam` for games exceeding the largest defined key:
+
+```json
+"rules": {
+  "votingRule": "on_the_block",
+  "distributions": {
+    "5": { "citizen": 3, "stranger": 0, "accomplice": 1, "fiend": 1 },
+    "7": { "citizen": 4, "stranger": 1, "accomplice": 1, "fiend": 1 }
+  },
+  "overflowTeam": "wanderer"
+}
+```
+
+1. Keys of `rules.distributions` MUST be positive integer strings matching `^[1-9][0-9]*$` (e.g., `"5"`, `"7"`, `"15"`).
+2. Each distribution row maps team IDs (built-in or declared in `teams`) to non-negative integers (`>= 0`).
+3. **Row Sum Integrity:** The sum of all team counts in a distribution row MUST equal the numeric value of its player-count key (partial rows are not permitted).
+4. **Overflow Team:** If `rules.overflowTeam` is specified, it MUST reference a built-in team or a team declared in `teams`. When the number of players exceeds the largest key in `rules.distributions`, applications SHOULD use the largest defined row as the base distribution and assign each additional player to `overflowTeam`.
 
 ---
 
@@ -138,16 +209,23 @@ Each role MAY specify `night.first` (for Night 1) and/or `night.other` (for Nigh
 
 The optional `action` object provides a machine-readable hint for host/player UI flows, discriminated by `kind`:
 
-| `kind` | Required Fields | Optional Fields | Semantics |
+| `kind` | Count / Range Fields | Optional Fields | Semantics |
 | :--- | :--- | :--- | :--- |
-| `pick_players` | `count` | `prompt`, `reply` | Player chooses `count` players; host optionally responds per `reply`. |
-| `pick_roles` | `count` | `prompt`, `reply` | Player chooses `count` roles; host optionally responds per `reply`. |
+| `pick_players` | Exact `count` ($\ge 1$) **OR** `minCount` ($\ge 0$) / `maxCount` ($\ge 1$) | `prompt`, `reply` | Player chooses players; host optionally responds per `reply`. |
+| `pick_roles` | Exact `count` ($\ge 1$) **OR** `minCount` ($\ge 0$) / `maxCount` ($\ge 1$) | `prompt`, `reply` | Player chooses roles; host optionally responds per `reply`. |
 | `show_number` | *(none)* | `prompt` | Host displays a numeric value to the player. |
 | `yes_no` | *(none)* | `prompt` | Host signals yes or no to the player. |
-| `show_info` | *(none)* | `count`, `prompt` | Host reveals players, roles, or general info (optionally `count` items). |
+| `show_info` | Optional exact `count` ($\ge 1$) **OR** `minCount` ($\ge 0$) / `maxCount` ($\ge 1$) | `prompt` | Host reveals players, roles, or general info. |
 | `board_peek` | *(none)* | `prompt` | Host allows the player to inspect the full game board / table state. |
 
-When `reply` is present on `pick_players` or `pick_roles`, its value (`"yes_no"`, `"number"`, `"role"`, or `"players"`) indicates the expected format of the host's response.
+#### Range & Count Rules
+
+1. `pick_players` and `pick_roles` MUST specify either an exact `count` (`>= 1`) **or** at least one range bound (`minCount >= 0` and/or `maxCount >= 1`).
+2. `show_info` MAY omit all count/range fields, or specify either `count` **or** `minCount`/`maxCount`.
+3. An action MUST NOT combine `count` with `minCount` or `maxCount`.
+4. When both `minCount` and `maxCount` are specified, `minCount` MUST be less than or equal to `maxCount` (`minCount <= maxCount`).
+5. Omitting `minCount` when `maxCount` is set (e.g., `{ "kind": "pick_roles", "maxCount": 2 }`) represents "up to `maxCount`" (effective minimum `0`).
+6. When `reply` is present on `pick_players` or `pick_roles`, its value (`"yes_no"`, `"number"`, `"role"`, or `"players"`) indicates the expected format of the host's response.
 
 ---
 
@@ -159,7 +237,7 @@ Following the OpenAPI convention, ParlorSpec allows arbitrary vendor extension p
 - `meta`
 - `rules`
 - `teams[]` items
-- `roles[]` items, including `night`, `night.first` / `night.other`, and `action`
+- `roles[]` items, including `setupModifiers[]` items, object `reminders[]` items, `night`, `night.first` / `night.other`, and `action`
 - `statuses[]` items
 - `jinxes[]` items
 

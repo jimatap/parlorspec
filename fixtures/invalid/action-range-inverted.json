@@ -1,0 +1,25 @@
+{
+  "parlorspec": "0.3.0",
+  "meta": {
+    "id": "invalid-action-range",
+    "name": "Invalid Action Range"
+  },
+  "roles": [
+    {
+      "id": "bellringer",
+      "name": "Bellringer",
+      "team": "citizen",
+      "ability": "Choose players with an inverted range.",
+      "night": {
+        "first": {
+          "order": 10,
+          "action": {
+            "kind": "pick_players",
+            "minCount": 3,
+            "maxCount": 1
+          }
+        }
+      }
+    }
+  ]
+}

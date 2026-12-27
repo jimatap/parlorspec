@@ -1,0 +1,25 @@
+{
+  "parlorspec": "0.3.0",
+  "meta": {
+    "id": "invalid-action-mixed",
+    "name": "Invalid Action Mixed Count and Range"
+  },
+  "roles": [
+    {
+      "id": "bellringer",
+      "name": "Bellringer",
+      "team": "citizen",
+      "ability": "Cannot mix count and minCount.",
+      "night": {
+        "first": {
+          "order": 10,
+          "action": {
+            "kind": "pick_players",
+            "count": 2,
+            "minCount": 1
+          }
+        }
+      }
+    }
+  ]
+}
